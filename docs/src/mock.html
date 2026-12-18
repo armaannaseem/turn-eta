@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- Illustration only: an approximation of the Claude desktop app's Code tab with the turn-eta row
+     above the message box. Made-up content; not a capture of a real session.
+     Render: docs/src/render.sh.  ?f=<n> picks a frame of the demo turn; ?s=<state> a single state;
+     &compact draws only the message-box area. -->
+<html><head><meta charset="utf-8"><style>
+  :root {
+    --bg:#262624; --side:#1f1e1d; --raised:#30302e; --bubble:#141413; --line:#3d3d3a; --line2:#4a4945;
+    --text:#faf9f5; --text2:#c2c0b6; --muted:#9c9a92; --faint:#76746c;
+    --clay:#d97757; --ok:#7fb069; --bad:#d4746a;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    --serif: "Tiempos Text", Charter, "Iowan Old Style", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:14.5px/1.55 var(--sans); -webkit-font-smoothing:antialiased; }
+  .app { display:flex; width:1280px; height:780px; overflow:hidden; }
+  .side { width:248px; background:var(--side); border-right:1px solid #2c2b29; padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex:none; }
+  .lights { display:flex; gap:8px; padding:2px 6px 16px; }
+  .lights i { width:12px; height:12px; border-radius:50%; background:#4a4945; display:block; }
+  .tabs { display:flex; gap:4px; background:#2a2927; border-radius:9px; padding:3px; margin:0 4px 14px; }
+  .tabs span { flex:1; text-align:center; font-size:12.5px; color:var(--muted); padding:4px 0; border-radius:7px; }
+  .tabs .on { background:#3a3936; color:var(--text); }
+  .newbtn { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; color:var(--text2); font-size:13.5px; }
+  .newbtn b { width:18px; height:18px; border-radius:6px; border:1.5px solid var(--muted); display:inline-flex; align-items:center; justify-content:center; font-weight:500; font-size:13px; color:var(--muted); }
+  .sec { font-size:11.5px; color:var(--faint); padding:14px 10px 6px; }
+  .sess { padding:7px 10px; border-radius:8px; color:var(--text2); font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:8px; }
+  .sess.on { background:#2f2e2b; color:var(--text); }
+  .dot { width:7px; height:7px; border-radius:50%; background:#55534d; flex:none; }
+  .sess.on .dot { background:var(--clay); box-shadow:0 0 0 3px #d977572e; }
+  .main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .top { height:52px; border-bottom:1px solid #2f2e2c; display:flex; align-items:center; gap:10px; padding:0 22px; flex:none; }
+  .top .title { font-weight:600; font-size:14px; }
+  .chip { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
+  .chip.mono { font-family:var(--mono); font-size:11.5px; }
+  .grow { flex:1; }
+  .ill { font-size:10.5px; letter-spacing:.08em; color:var(--faint); }
+  .scroll { flex:1; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
+  .col { width:760px; margin:0 auto; padding:18px 0 6px; display:flex; flex-direction:column; gap:14px; }
+  .user { align-self:flex-end; background:var(--bubble); border-radius:18px; padding:10px 16px; max-width:80%; color:var(--text); }
+  .asst p { color:var(--text); margin:0 0 6px; font:16px/1.6 var(--serif); }
+  .row { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:13.5px; padding:3px 0; }
+  .row .ic { width:18px; height:18px; border-radius:5px; background:#33322f; color:var(--text2); font:600 10px var(--mono); display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .row code { font-family:var(--mono); font-size:12.5px; color:var(--text2); background:#2c2b29; border-radius:5px; padding:1px 6px; }
+  .row .spin { width:12px; height:12px; border:2px solid #57554f; border-top-color:var(--clay); border-radius:50%; flex:none; margin:0 3px; }
+  .row .t { margin-left:auto; color:var(--faint); font-size:12px; }
+  .plan { border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:8px 0 6px; background:#2a2a28; }
+  .plan div { display:flex; gap:10px; align-items:center; padding:3px 0; font-size:13.5px; color:var(--text2); }
+  .box { width:16px; height:16px; border-radius:50%; border:1.5px solid #5a5953; flex:none; display:inline-flex; align-items:center; justify-content:center; font-size:9.5px; }
+  .plan .done .box { background:var(--clay); border-color:var(--clay); color:#2a1810; font-weight:700; }
+  .plan .done span { color:var(--muted); text-decoration:line-through; text-decoration-color:#6f6d66; }
+  .plan .cur .box { border-color:var(--clay); }
+  .plan .cur span { color:var(--text); }
+  .dock { width:760px; margin:0 auto; padding:0 0 18px; flex:none; }
+  .band { display:flex; align-items:baseline; gap:6px; padding:5px 14px 7px; font-size:13px; color:var(--muted); white-space:nowrap; }
+  .band b { color:var(--text); font-weight:600; }
+  .band .ok { color:var(--ok); } .band .bad { color:var(--bad); }
+  .composer { background:var(--raised); border:1px solid var(--line2); border-radius:20px; padding:14px 14px 10px 18px; box-shadow:0 4px 18px #0000002e; }
+  .ph { color:var(--faint); font-size:15px; padding-bottom:16px; }
+  .ctl { display:flex; align-items:center; gap:8px; }
+  .ctl .round { width:30px; height:30px; border-radius:9px; border:1px solid var(--line2); color:var(--text2); display:inline-flex; align-items:center; justify-content:center; font-size:17px; }
+  .ctl .pill { font-size:12.5px; color:var(--text2); border:1px solid var(--line2); border-radius:9px; padding:4px 10px; }
+  .ctl .send { width:32px; height:32px; border-radius:10px; background:var(--clay); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; }
+  .ctl .send.stop { background:#45443f; }
+  .ctl .send.stop i { width:10px; height:10px; background:var(--text); border-radius:2px; display:block; }
+  .card { width:900px; padding:16px 26px 18px; }
+  .card .dock { width:100%; padding:0; }
+  .card .col { width:100%; padding:0 0 10px; }
+  .cap { font-size:11.5px; color:var(--clay); letter-spacing:.07em; text-transform:uppercase; font-weight:600; display:flex; justify-content:space-between; padding:0 4px 8px; }
+  .cap .ill { font-weight:400; }
+</style></head><body>
+<div id="root"></div>
+<script>
+const P = new URLSearchParams(location.search)
+const STEPS = ['Read the settings page', 'Add the dark-mode toggle', 'Write tests for it', 'Run the test suite', 'Fix anything that fails']
+const R2 = ['R','Read','2 files'], ED = ['E','Edit','src/settings/Page.tsx'], E2 = ['E','Edited','2 files']
+// One simulated turn. Made-up numbers in the shape turn-eta produces.
+const FRAMES = [
+  { t:'0s', done:0, eta:'1m–6m', basis:'rough guess, still learning', rows:[] },
+  { t:'6s', done:0, eta:'1m–6m', basis:'step 1/5', rows:[['R','Read','src/settings/Page.tsx']] },
+  { t:'16s', done:0, eta:'1m–5m', basis:'step 1/5', rows:[['R','Read','src/settings/Page.tsx'],['R','Read','src/theme.ts']] },
+  { t:'25s', done:1, eta:'1m 40s–4m', basis:'step 2/5', rows:[R2] },
+  { t:'41s', done:1, eta:'1m 30s–4m', basis:'step 2/5', rows:[R2, ED] },
+  { t:'55s', done:2, eta:'1m 10s–3m', basis:'step 3/5', rows:[R2, ED] },
+  { t:'1m 05s', done:2, paused:true, rows:[R2, ED, ['W','Write','src/settings/Page.test.tsx','wait']] },
+  { t:'1m 05s', done:2, paused:true, rows:[R2, ED, ['W','Write','src/settings/Page.test.tsx','wait']] },
+  { t:'1m 12s', done:2, eta:'1m–3m', basis:'step 3/5', rows:[R2, ED, ['W','Write','src/settings/Page.test.tsx']] },
+  { t:'1m 25s', done:3, eta:'50s–2m', basis:'step 4/5', tool:'npm test running, usually 48s', rows:[E2, ['$','Bash','npm test','run']] },
+  { t:'1m 50s', done:3, eta:'30s–1m 30s', basis:'step 4/5', tool:'npm test running, usually 48s', rows:[E2, ['$','Bash','npm test','run']] },
+  { t:'2m 15s', done:4, eta:'15s–50s', basis:'step 5/5', rows:[E2, ['$','Bash','npm test','41 passed, 1 failed']] },
+  { t:'2m 30s', done:4, eta:'5s–35s', basis:'step 5/5', rows:[E2, ['E','Edit','src/settings/Page.tsx'], ['$','Bash','npm test','run']] },
+  { t:'2m 41s', done:5, final:true, rows:[E2, ['$','Bash','npm test','42 passed']] },
+]
+const STATES = { live:FRAMES[9], paused:FRAMES[6], cold:{ t:'9s', done:0, eta:'1m–6m', basis:'rough guess, still learning', rows:[] }, last:FRAMES[13] }
+const CAPS = { live:'While Claude works', paused:'While Claude waits on you', cold:'First turns, before it has learned', last:'After the turn: actual time vs first estimate' }
+const s = P.has('s') ? STATES[P.get('s')] : FRAMES[Math.min(+(P.get('f') || 0), FRAMES.length - 1)]
+
+const band = s.final
+  ? `<span>⏱ Last turn took 2m 41s of active time · first estimate 1m–6m</span><span class="ok">✓</span>`
+  : s.paused
+    ? `<b>⏱ ETA paused: waiting for you</b><span>· ${s.t} active</span>`
+    : `<b>⏱ ETA ${s.eta}</b><span>· ${[s.basis, s.tool, s.t + ' active'].filter(Boolean).join(' · ')}</span>`
+const working = !s.final
+const dock = `<div class="dock">
+  <div class="band">${band}</div>
+  <div class="composer">
+    <div class="ph">${working ? 'Queue another message…' : 'Reply…'}</div>
+    <div class="ctl"><span class="round">+</span><span class="pill">Auto mode</span><span class="grow"></span>
+      <span class="pill">Opus 5.5 ⌄</span><span class="send ${working ? 'stop' : ''}">${working ? '<i></i>' : '↑'}</span></div>
+  </div></div>`
+
+if (P.has('compact')) {
+  const ask = P.get('s') === 'cold' ? `<div class="col"><div class="user">why does the build take so long?</div></div>` : ''
+  document.getElementById('root').innerHTML = `<div class="card"><div class="cap"><span>${CAPS[P.get('s')]}</span><span class="ill">ILLUSTRATION</span></div>${ask}${dock}</div>`
+} else {
+  const plan = `<div class="plan">` + STEPS.map((x, i) =>
+    `<div class="${i < s.done ? 'done' : i === s.done && !s.final ? 'cur' : ''}"><span class="box">${i < s.done ? '✓' : ''}</span><span>${x}</span></div>`).join('') + `</div>`
+  const rows = (s.rows || []).map(([ic, verb, what, state]) => `<div class="row">${state === 'run' ? '<span class="spin"></span>' : `<span class="ic">${ic}</span>`}<span>${verb}</span><code>${what}</code>${
+    state === 'wait' ? '<span class="t" style="color:var(--clay)">Waiting for permission</span>' : state && state !== 'run' ? `<span class="t">${state}</span>` : ''}</div>`).join('')
+  document.getElementById('root').innerHTML = `<div class="app">
+    <div class="side">
+      <div class="lights"><i></i><i></i><i></i></div>
+      <div class="tabs"><span>Chat</span><span>Cowork</span><span class="on">Code</span></div>
+      <div class="newbtn"><b>+</b>New session</div>
+      <div class="sec">Today</div>
+      <div class="sess on"><span class="dot"></span>Dark-mode toggle for settings</div>
+      <div class="sess"><span class="dot"></span>Fix flaky login test</div>
+      <div class="sess"><span class="dot"></span>Migrate API client to fetch</div>
+      <div class="sec">Yesterday</div>
+      <div class="sess"><span class="dot"></span>Explain the build pipeline</div>
+      <div class="sess"><span class="dot"></span>Add CSV export</div>
+    </div>
+    <div class="main">
+      <div class="top"><span class="title">Dark-mode toggle for settings</span><span class="chip">acme-web</span><span class="chip mono">feat/dark-mode</span><span class="grow"></span><span class="ill">ILLUSTRATION</span></div>
+      <div class="scroll"><div class="col">
+        <div class="user">Add a dark-mode toggle to the settings page, with tests</div>
+        <div class="asst"><p>${s.final ? 'Done. The toggle is on the settings page and saved per user; all 42 tests pass.' : "I'll add the toggle and cover it with tests."}</p>${plan}${rows}</div>
+      </div></div>
+      ${dock}
+    </div></div>`
+}
+</script></body></html>

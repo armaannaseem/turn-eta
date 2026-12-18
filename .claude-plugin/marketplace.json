@@ -1,0 +1,6 @@
+{
+  "name": "turn-eta",
+  "description": "turn-eta: a live, self-measuring ETA for Claude Code turns",
+  "owner": { "name": "armaannaseem" },
+  "plugins": [{ "name": "turn-eta", "source": "./" }]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "turn-eta",
+  "version": "0.5.0",
+  "description": "A live ETA for when Claude will finish the current turn, learned locally from your own turn, step and command times, with its accuracy measured. Zero tokens by default.",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "armaannaseem"
+  },
+  "homepage": "https://github.com/armaannaseem/turn-eta",
+  "repository": "https://github.com/armaannaseem/turn-eta",
+  "keywords": [
+    "eta",
+    "progress",
+    "status",
+    "desktop"
+  ]
+}
