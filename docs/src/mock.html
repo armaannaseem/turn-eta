@@ -5,136 +5,157 @@
      &compact draws only the message-box area. -->
 <html><head><meta charset="utf-8"><style>
   :root {
-    --bg:#262624; --side:#1f1e1d; --raised:#30302e; --bubble:#141413; --line:#3d3d3a; --line2:#4a4945;
-    --text:#faf9f5; --text2:#c2c0b6; --muted:#9c9a92; --faint:#76746c;
-    --clay:#d97757; --ok:#7fb069; --bad:#d4746a;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
-    --serif: "Tiempos Text", Charter, "Iowan Old Style", Georgia, serif;
+    --bg:#1c1c1b; --side:#1f1f1e; --edge:#2c2c2a; --box:#262625; --box2:#2b2b29; --line:#363633; --line2:#41413e;
+    --text:#ececea; --text2:#c9c8c3; --muted:#9a9993; --faint:#73726c;
+    --clay:#d97757; --ok:#9a9993; --blue:#3b82f6;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing:border-box; margin:0; }
-  body { background:var(--bg); color:var(--text); font:14.5px/1.55 var(--sans); -webkit-font-smoothing:antialiased; }
-  .app { display:flex; width:1280px; height:780px; overflow:hidden; }
-  .side { width:248px; background:var(--side); border-right:1px solid #2c2b29; padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex:none; }
-  .lights { display:flex; gap:8px; padding:2px 6px 16px; }
-  .lights i { width:12px; height:12px; border-radius:50%; background:#4a4945; display:block; }
-  .tabs { display:flex; gap:4px; background:#2a2927; border-radius:9px; padding:3px; margin:0 4px 14px; }
-  .tabs span { flex:1; text-align:center; font-size:12.5px; color:var(--muted); padding:4px 0; border-radius:7px; }
-  .tabs .on { background:#3a3936; color:var(--text); }
-  .newbtn { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; color:var(--text2); font-size:13.5px; }
-  .newbtn b { width:18px; height:18px; border-radius:6px; border:1.5px solid var(--muted); display:inline-flex; align-items:center; justify-content:center; font-weight:500; font-size:13px; color:var(--muted); }
-  .sec { font-size:11.5px; color:var(--faint); padding:14px 10px 6px; }
-  .sess { padding:7px 10px; border-radius:8px; color:var(--text2); font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:8px; }
-  .sess.on { background:#2f2e2b; color:var(--text); }
-  .dot { width:7px; height:7px; border-radius:50%; background:#55534d; flex:none; }
-  .sess.on .dot { background:var(--clay); box-shadow:0 0 0 3px #d977572e; }
+  body { background:var(--bg); color:var(--text); font:15px/1.5 var(--sans); -webkit-font-smoothing:antialiased; }
+  svg { display:block; }
+  .app { display:flex; width:1280px; height:800px; overflow:hidden; }
+  .side { width:256px; background:var(--side); border-right:1px solid var(--edge); display:flex; flex-direction:column; flex:none; }
+  .bar { height:40px; border-bottom:1px solid var(--edge); display:flex; align-items:center; gap:14px; padding:0 14px; flex:none; color:var(--muted); }
+  .seg { margin-left:auto; display:flex; gap:2px; }
+  .seg span { width:30px; height:26px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); }
+  .seg .on { background:#34342f; color:var(--text); }
+  .list { flex:1; padding:12px 8px; overflow:hidden; font-size:13.5px; }
+  .grp { color:var(--muted); font-size:12px; padding:8px 8px 6px; display:flex; gap:6px; align-items:center; }
+  .item { color:var(--text2); padding:6px 8px; border-radius:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .item.on { background:#2e2e2b; color:var(--text); display:flex; justify-content:space-between; }
+  .me { height:52px; border-top:1px solid var(--edge); display:flex; align-items:center; gap:10px; padding:0 14px; font-size:13.5px; }
+  .av { width:22px; height:22px; border-radius:50%; background:#6d5bd0; color:#fff; font-size:11px; display:inline-flex; align-items:center; justify-content:center; }
   .main { flex:1; display:flex; flex-direction:column; min-width:0; }
-  .top { height:52px; border-bottom:1px solid #2f2e2c; display:flex; align-items:center; gap:10px; padding:0 22px; flex:none; }
-  .top .title { font-weight:600; font-size:14px; }
-  .chip { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
-  .chip.mono { font-family:var(--mono); font-size:11.5px; }
+  .main .bar { gap:10px; padding:0 18px; }
+  .main .bar .title { color:var(--text); font-size:13.5px; }
   .grow { flex:1; }
   .ill { font-size:10.5px; letter-spacing:.08em; color:var(--faint); }
   .scroll { flex:1; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
-  .col { width:760px; margin:0 auto; padding:18px 0 6px; display:flex; flex-direction:column; gap:14px; }
-  .user { align-self:flex-end; background:var(--bubble); border-radius:18px; padding:10px 16px; max-width:80%; color:var(--text); }
-  .asst p { color:var(--text); margin:0 0 6px; font:16px/1.6 var(--serif); }
-  .row { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:13.5px; padding:3px 0; }
-  .row .ic { width:18px; height:18px; border-radius:5px; background:#33322f; color:var(--text2); font:600 10px var(--mono); display:inline-flex; align-items:center; justify-content:center; flex:none; }
-  .row code { font-family:var(--mono); font-size:12.5px; color:var(--text2); background:#2c2b29; border-radius:5px; padding:1px 6px; }
-  .row .spin { width:12px; height:12px; border:2px solid #57554f; border-top-color:var(--clay); border-radius:50%; flex:none; margin:0 3px; }
-  .row .t { margin-left:auto; color:var(--faint); font-size:12px; }
-  .plan { border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:8px 0 6px; background:#2a2a28; }
-  .plan div { display:flex; gap:10px; align-items:center; padding:3px 0; font-size:13.5px; color:var(--text2); }
-  .box { width:16px; height:16px; border-radius:50%; border:1.5px solid #5a5953; flex:none; display:inline-flex; align-items:center; justify-content:center; font-size:9.5px; }
-  .plan .done .box { background:var(--clay); border-color:var(--clay); color:#2a1810; font-weight:700; }
-  .plan .done span { color:var(--muted); text-decoration:line-through; text-decoration-color:#6f6d66; }
-  .plan .cur .box { border-color:var(--clay); }
-  .plan .cur span { color:var(--text); }
-  .dock { width:760px; margin:0 auto; padding:0 0 18px; flex:none; }
-  .band { display:flex; align-items:baseline; gap:6px; padding:5px 14px 7px; font-size:13px; color:var(--muted); white-space:nowrap; }
-  .band b { color:var(--text); font-weight:600; }
-  .band .ok { color:var(--ok); } .band .bad { color:var(--bad); }
-  .composer { background:var(--raised); border:1px solid var(--line2); border-radius:20px; padding:14px 14px 10px 18px; box-shadow:0 4px 18px #0000002e; }
-  .ph { color:var(--faint); font-size:15px; padding-bottom:16px; }
-  .ctl { display:flex; align-items:center; gap:8px; }
-  .ctl .round { width:30px; height:30px; border-radius:9px; border:1px solid var(--line2); color:var(--text2); display:inline-flex; align-items:center; justify-content:center; font-size:17px; }
-  .ctl .pill { font-size:12.5px; color:var(--text2); border:1px solid var(--line2); border-radius:9px; padding:4px 10px; }
-  .ctl .send { width:32px; height:32px; border-radius:10px; background:var(--clay); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; }
-  .ctl .send.stop { background:#45443f; }
-  .ctl .send.stop i { width:10px; height:10px; background:var(--text); border-radius:2px; display:block; }
-  .card { width:900px; padding:16px 26px 18px; }
+  .col { width:680px; margin:0 auto; padding:18px 0 14px; display:flex; flex-direction:column; gap:16px; }
+  .user { align-self:flex-end; background:var(--box2); border-radius:14px; padding:9px 14px; max-width:85%; }
+  .asst p { margin:0 0 12px; }
+  .plan { border:1px solid var(--line); border-radius:10px; padding:12px 14px 8px; margin-bottom:14px; }
+  .plan .intro { margin-bottom:8px; }
+  .plan div.st { display:flex; gap:10px; align-items:center; padding:3px 0; font-size:14px; color:var(--muted); }
+  .plan .cur { color:var(--text) !important; }
+  .plan .done span:last-child { color:var(--faint); text-decoration:line-through; }
+  .c { width:14px; height:14px; border-radius:50%; flex:none; border:1.5px dashed #5d5c57; }
+  .cur .c { border:1.5px solid #8b8a84; border-right-color:transparent; }
+  .done .c { border:none; background:#4a4a46; color:var(--text); font-size:9px; display:inline-flex; align-items:center; justify-content:center; }
+  .tool { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px; padding:2px 0; }
+  .tool .tt { color:var(--faint); font-size:13px; margin-left:auto; }
+  .tool code { font:12.5px var(--mono); color:var(--text2); }
+  .ic { width:14px; text-align:center; color:var(--faint); font-size:12px; }
+  .dots { width:14px; height:14px; position:relative; flex:none; }
+  .dots i { position:absolute; width:4px; height:4px; border-radius:50%; background:var(--clay); }
+  .run { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:15px; padding-top:4px; }
+  .dock { width:720px; margin:0 auto; flex:none; padding-bottom:10px; }
+  .band { background:var(--box); border-radius:12px; padding:10px 16px; margin-bottom:10px; font-size:14px; color:var(--muted); white-space:nowrap; display:flex; gap:6px; align-items:baseline; }
+  .band b { color:var(--text); font-weight:500; }
+  .composer { position:relative; background:var(--box); border:1px solid var(--line2); border-radius:12px; height:46px; display:flex; align-items:center; gap:14px; padding:0 12px 0 16px; color:var(--muted); }
+  .composer .ph { flex:1; color:var(--faint); font-size:15px; }
+  .composer .ph.typed { color:var(--text); }
+  .send { width:30px; height:30px; border-radius:8px; background:var(--clay); color:#fff; display:inline-flex; align-items:center; justify-content:center; }
+  .stop { width:14px; height:14px; border-radius:3px; background:var(--text); margin:0 8px; }
+  .foot { display:flex; align-items:center; gap:18px; padding:9px 8px 0; font-size:13.5px; color:var(--text2); }
+  .foot span { display:inline-flex; align-items:center; gap:6px; }
+  .foot .sl { color:var(--muted); }
+  .foot .sl em { font-style:normal; color:var(--faint); margin-right:4px; }
+  .tog { width:30px; height:12px; border-radius:6px; background:#3a3a37; position:relative; }
+  .tog::after { content:''; position:absolute; left:2px; top:2px; width:14px; height:8px; border-radius:4px; background:var(--blue); }
+  .card { width:820px; padding:18px 22px 18px; }
   .card .dock { width:100%; padding:0; }
-  .card .col { width:100%; padding:0 0 10px; }
-  .cap { font-size:11.5px; color:var(--clay); letter-spacing:.07em; text-transform:uppercase; font-weight:600; display:flex; justify-content:space-between; padding:0 4px 8px; }
+  .card .col { width:100%; padding:0 0 12px; }
+  .cap { font-size:11.5px; color:var(--clay); letter-spacing:.07em; text-transform:uppercase; font-weight:600; display:flex; justify-content:space-between; padding:0 4px 10px; }
   .cap .ill { font-weight:400; }
 </style></head><body>
 <div id="root"></div>
 <script>
 const P = new URLSearchParams(location.search)
+const I = {
+  side:'<svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="16" height="14" rx="3"/><path d="M6.5 1v14"/></svg>',
+  back:'<svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 2 2 7l5 5"/></svg>',
+  fwd:'<svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 2 5 5-5 5"/></svg>',
+  chat:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7.5a5.5 5 0 1 1 3 4.5L2 13l.8-2.6A5 5 0 0 1 2 7.5Z"/></svg>',
+  code:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4M9.5 2.5l-3 11"/></svg>',
+  plus:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v12M2 8h12"/></svg>',
+  wave:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 7v2M5 4v8M8 2v12M11 5v6M14 7v2"/></svg>',
+  mic:'<svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="1" width="6" height="9" rx="3"/><path d="M1.5 7.5a5.5 5.5 0 0 0 11 0M7 13v2"/></svg>',
+  chev:'<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 4 3 3 3-3"/></svg>',
+  enter:'<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#fff" stroke-width="1.8"><path d="M14 1v5a2 2 0 0 1-2 2H2M5.5 4.5 2 8l3.5 3.5"/></svg>',
+  folder:'<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 3a1.5 1.5 0 0 1 1.5-1.5h3l1.5 2h6.5A1.5 1.5 0 0 1 15 5v6.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 11.5Z"/></svg>',
+  laptop:'<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="1.5" width="10" height="8" rx="1"/><path d="M1 12.5h14"/></svg>',
+}
 const STEPS = ['Read the settings page', 'Add the dark-mode toggle', 'Write tests for it', 'Run the test suite', 'Fix anything that fails']
-const R2 = ['R','Read','2 files'], ED = ['E','Edit','src/settings/Page.tsx'], E2 = ['E','Edited','2 files']
+const R2 = ['Read 2 files'], ED = ['Edited', 'src/settings/Page.tsx']
 // One simulated turn. Made-up numbers in the shape turn-eta produces.
 const FRAMES = [
-  { t:'0s', done:0, eta:'1m–6m', basis:'rough guess, still learning', rows:[] },
-  { t:'6s', done:0, eta:'1m–6m', basis:'step 1/5', rows:[['R','Read','src/settings/Page.tsx']] },
-  { t:'16s', done:0, eta:'1m–5m', basis:'step 1/5', rows:[['R','Read','src/settings/Page.tsx'],['R','Read','src/theme.ts']] },
-  { t:'25s', done:1, eta:'1m 40s–4m', basis:'step 2/5', rows:[R2] },
-  { t:'41s', done:1, eta:'1m 30s–4m', basis:'step 2/5', rows:[R2, ED] },
-  { t:'55s', done:2, eta:'1m 10s–3m', basis:'step 3/5', rows:[R2, ED] },
-  { t:'1m 05s', done:2, paused:true, rows:[R2, ED, ['W','Write','src/settings/Page.test.tsx','wait']] },
-  { t:'1m 05s', done:2, paused:true, rows:[R2, ED, ['W','Write','src/settings/Page.test.tsx','wait']] },
-  { t:'1m 12s', done:2, eta:'1m–3m', basis:'step 3/5', rows:[R2, ED, ['W','Write','src/settings/Page.test.tsx']] },
-  { t:'1m 25s', done:3, eta:'50s–2m', basis:'step 4/5', tool:'npm test running, usually 48s', rows:[E2, ['$','Bash','npm test','run']] },
-  { t:'1m 50s', done:3, eta:'30s–1m 30s', basis:'step 4/5', tool:'npm test running, usually 48s', rows:[E2, ['$','Bash','npm test','run']] },
-  { t:'2m 15s', done:4, eta:'15s–50s', basis:'step 5/5', rows:[E2, ['$','Bash','npm test','41 passed, 1 failed']] },
-  { t:'2m 30s', done:4, eta:'5s–35s', basis:'step 5/5', rows:[E2, ['E','Edit','src/settings/Page.tsx'], ['$','Bash','npm test','run']] },
-  { t:'2m 41s', done:5, final:true, rows:[E2, ['$','Bash','npm test','42 passed']] },
+  { t:'0s', done:0, eta:'1m–6m', basis:'still learning', run:'Thinking', rows:[] },
+  { t:'6s', done:0, eta:'1m–6m', basis:'step 1/5', run:'Reading a file', rows:[] },
+  { t:'16s', done:0, eta:'1m–5m', basis:'step 1/5', run:'Reading a file', rows:[['Read', 'src/settings/Page.tsx']] },
+  { t:'25s', done:1, eta:'1m 40s–4m', basis:'step 2/5', run:'Thinking', rows:[R2] },
+  { t:'41s', done:1, eta:'1m 30s–4m', basis:'step 2/5', run:'Editing a file', rows:[R2] },
+  { t:'55s', done:2, eta:'1m 10s–3m', basis:'step 3/5', run:'Thinking', rows:[R2, ED] },
+  { t:'1m 05s', done:2, paused:true, run:'Waiting for permission', rows:[R2, ED] },
+  { t:'1m 05s', done:2, paused:true, run:'Waiting for permission', rows:[R2, ED] },
+  { t:'1m 12s', done:2, eta:'1m–3m', basis:'step 3/5', run:'Writing a file', rows:[R2, ED] },
+  { t:'1m 25s', done:3, eta:'50s–2m', basis:'step 4/5', tool:'npm test running, usually 48s', run:'Running a command', rt:'8s', rows:[R2, ['Edited 2 files']] },
+  { t:'1m 50s', done:3, eta:'30s–1m 30s', basis:'step 4/5', tool:'npm test running, usually 48s', run:'Running a command', rt:'33s', rows:[R2, ['Edited 2 files']] },
+  { t:'2m 15s', done:4, eta:'15s–50s', basis:'step 5/5', run:'Editing a file', rows:[R2, ['Edited 2 files'], ['Ran', 'npm test', '41 passed, 1 failed']] },
+  { t:'2m 30s', done:4, eta:'5s–35s', basis:'step 5/5', run:'Running a command', rt:'4s', rows:[R2, ['Edited 3 files'], ['Ran', 'npm test', '41 passed, 1 failed']] },
+  { t:'2m 41s', done:5, final:true, rows:[R2, ['Edited 3 files'], ['Ran', 'npm test', '42 passed']] },
 ]
-const STATES = { live:FRAMES[9], paused:FRAMES[6], cold:{ t:'9s', done:0, eta:'1m–6m', basis:'rough guess, still learning', rows:[] }, last:FRAMES[13] }
+const STATES = { live:FRAMES[9], paused:FRAMES[6], cold:{ t:'9s', done:0, eta:'1m–6m', basis:'still learning', rows:[] }, last:FRAMES[13] }
 const CAPS = { live:'While Claude works', paused:'While Claude waits on you', cold:'First turns, before it has learned', last:'After the turn: actual time vs first estimate' }
 const s = P.has('s') ? STATES[P.get('s')] : FRAMES[Math.min(+(P.get('f') || 0), FRAMES.length - 1)]
 
-const band = s.final
-  ? `<span>⏱ Last turn took 2m 41s of active time · first estimate 1m–6m</span><span class="ok">✓</span>`
+const bandText = s.final
+  ? `<span>⏱ Last turn took 2m 41s of active time · first estimate 1m–6m ✓</span>`
   : s.paused
     ? `<b>⏱ ETA paused: waiting for you</b><span>· ${s.t} active</span>`
-    : `<b>⏱ ETA ${s.eta}</b><span>· ${[s.basis, s.tool, s.t + ' active'].filter(Boolean).join(' · ')}</span>`
+    : `<b>⏱ ETA ${s.eta}</b><span>· ${[s.basis === 'still learning' ? null : s.basis, s.tool, s.t + ' active', s.basis === 'still learning' ? 'still learning' : null].filter(Boolean).join(' · ')}</span>`
+const status = s.final ? '' : s.paused ? 'ETA paused' : `ETA ${s.eta}${s.basis.startsWith('step') ? ` (${s.basis})` : ''} · ${s.t} active`
 const working = !s.final
 const dock = `<div class="dock">
-  <div class="band">${band}</div>
-  <div class="composer">
-    <div class="ph">${working ? 'Queue another message…' : 'Reply…'}</div>
-    <div class="ctl"><span class="round">+</span><span class="pill">Auto mode</span><span class="grow"></span>
-      <span class="pill">Opus 5.5 ⌄</span><span class="send ${working ? 'stop' : ''}">${working ? '<i></i>' : '↑'}</span></div>
-  </div></div>`
+  <div class="band">${bandText}</div>
+  <div class="composer">${I.plus}<span class="ph">${working ? '⌘↵ to queue' : 'Reply…'}</span>${I.wave}${I.mic}${I.chev}${working ? '<span class="stop"></span>' : `<span class="send">${I.enter}</span>`}</div>
+  <div class="foot"><span>${I.folder}acme-web</span><span>${I.laptop}Local</span><span class="grow"></span>${status ? `<span class="sl"><em>turn-eta</em>${status}</span>` : ''}<span>Opus 5.5 <span style="color:var(--muted)">Medium</span></span><span class="tog"></span></div>
+</div>`
 
 if (P.has('compact')) {
   const ask = P.get('s') === 'cold' ? `<div class="col"><div class="user">why does the build take so long?</div></div>` : ''
   document.getElementById('root').innerHTML = `<div class="card"><div class="cap"><span>${CAPS[P.get('s')]}</span><span class="ill">ILLUSTRATION</span></div>${ask}${dock}</div>`
 } else {
-  const plan = `<div class="plan">` + STEPS.map((x, i) =>
-    `<div class="${i < s.done ? 'done' : i === s.done && !s.final ? 'cur' : ''}"><span class="box">${i < s.done ? '✓' : ''}</span><span>${x}</span></div>`).join('') + `</div>`
-  const rows = (s.rows || []).map(([ic, verb, what, state]) => `<div class="row">${state === 'run' ? '<span class="spin"></span>' : `<span class="ic">${ic}</span>`}<span>${verb}</span><code>${what}</code>${
-    state === 'wait' ? '<span class="t" style="color:var(--clay)">Waiting for permission</span>' : state && state !== 'run' ? `<span class="t">${state}</span>` : ''}</div>`).join('')
+  const plan = `<div class="plan"><div class="intro">Adding the toggle, then testing it.</div>` + STEPS.map((x, i) =>
+    `<div class="st ${i < s.done ? 'done' : i === s.done && !s.final ? 'cur' : ''}"><span class="c">${i < s.done ? '✓' : ''}</span><span>${x}</span></div>`).join('') + `</div>`
+  const rows = (s.rows || []).map(([verb, what, res]) => `<div class="tool"><span class="ic">›</span><span>${verb}</span>${what ? `<code>${what}</code>` : ''}${res ? `<span class="tt">${res}</span>` : ''}</div>`).join('')
+  const dots = '<span class="dots"><i style="left:5px;top:0"></i><i style="left:0;top:6px;opacity:.7"></i><i style="left:9px;top:6px;opacity:.45"></i><i style="left:4px;top:11px;opacity:.85"></i></span>'
+  const run = s.final ? '' : `<div class="run">${dots}<span>${s.run}</span>${s.rt ? `<span>${s.rt}</span>` : ''}</div>`
+  const reply = s.final ? '<p>Done. The toggle is on the settings page and saved per user; all 42 tests pass.</p>' : ''
   document.getElementById('root').innerHTML = `<div class="app">
     <div class="side">
-      <div class="lights"><i></i><i></i><i></i></div>
-      <div class="tabs"><span>Chat</span><span>Cowork</span><span class="on">Code</span></div>
-      <div class="newbtn"><b>+</b>New session</div>
-      <div class="sec">Today</div>
-      <div class="sess on"><span class="dot"></span>Dark-mode toggle for settings</div>
-      <div class="sess"><span class="dot"></span>Fix flaky login test</div>
-      <div class="sess"><span class="dot"></span>Migrate API client to fetch</div>
-      <div class="sec">Yesterday</div>
-      <div class="sess"><span class="dot"></span>Explain the build pipeline</div>
-      <div class="sess"><span class="dot"></span>Add CSV export</div>
+      <div class="bar">${I.side}${I.back}${I.fwd}<span class="seg"><span>${I.chat}</span><span class="on">${I.code}</span></span></div>
+      <div class="list">
+        <div class="grp">acme-web ${I.chev}</div>
+        <div class="item on"><span>Dark-mode toggle for settings</span><span style="color:var(--muted)">···</span></div>
+        <div class="item">Fix flaky login test</div>
+        <div class="item">Migrate API client to fetch</div>
+        <div class="grp" style="padding-top:18px">Recents ${I.chev}</div>
+        <div class="item">Explain the build pipeline</div>
+        <div class="item">Add CSV export</div>
+        <div class="item">Release notes for v2.4</div>
+        <div class="item">Speed up CI caching</div>
+        <div class="item">Onboarding checklist page</div>
+        <div class="item">Rename config keys</div>
+      </div>
+      <div class="me"><span class="av">A</span><span>Alex</span><span style="color:var(--muted)">· Pro</span></div>
     </div>
     <div class="main">
-      <div class="top"><span class="title">Dark-mode toggle for settings</span><span class="chip">acme-web</span><span class="chip mono">feat/dark-mode</span><span class="grow"></span><span class="ill">ILLUSTRATION</span></div>
+      <div class="bar"><span class="title">Dark-mode toggle for settings</span><span style="color:var(--muted)">···</span><span class="grow"></span><span class="ill">ILLUSTRATION</span></div>
       <div class="scroll"><div class="col">
         <div class="user">Add a dark-mode toggle to the settings page, with tests</div>
-        <div class="asst"><p>${s.final ? 'Done. The toggle is on the settings page and saved per user; all 42 tests pass.' : "I'll add the toggle and cover it with tests."}</p>${plan}${rows}</div>
+        <div class="asst">${plan}${rows}${reply}${run}</div>
       </div></div>
       ${dock}
     </div></div>`
