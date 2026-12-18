@@ -1,7 +1,7 @@
 {
   "name": "turn-eta",
   "version": "0.5.0",
-  "description": "A live ETA for when Claude will finish the current turn, learned locally from your own turn, step and command times, with its accuracy measured. Zero tokens by default.",
+  "description": "Shows how long until Claude finishes: a live ETA above the message box, learned from your own sessions. Zero tokens.",
   "license": "MIT",
   "types": "./types/index.d.ts",
   "author": {

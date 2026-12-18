@@ -1,10 +1,20 @@
-# turn-eta
+# turn-eta: how long until Claude is done?
 
-**A live, honest ETA for when Claude will finish what it's doing.** A plugin for
-[Claude Code](https://claude.com/claude-code) that shows a time range above the prompt in the
-desktop app (and in the status line in a terminal), learns from your own sessions on your own
-machine, and measures its own accuracy so you can decide how much to trust it.
-It costs **zero tokens** by default.
+**A Claude Code plugin that shows a countdown while Claude works**, like this, right above
+the message box:
+
+```
+⏱ ETA 50s–2m · step 4/5 · npm test running, usually 48s · 1m 25s active
+```
+
+Ask Claude Code to do something, and turn-eta tells you roughly when it'll finish, so you know
+whether to wait, grab a coffee, or switch tasks. It works in the
+[Claude Code](https://claude.com/claude-code) desktop app and in the terminal.
+
+- **Learns your pace:** it times your own turns, task-list steps and commands, on your machine.
+- **Honest:** it shows a range that holds the real finish about 80% of the time, and `/eta` tells you how accurate it has been for you.
+- **Free:** it adds nothing to what's sent to Claude, so it costs zero tokens.
+- **Two-line install:** see [Setup](#setup).
 
 ![turn-eta during a turn: the ETA row narrows as steps finish](docs/img/demo.gif)
 
