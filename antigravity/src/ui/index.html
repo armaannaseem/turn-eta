@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turn ETA</title>
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+  <div id="root" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span id="pulse" class="pulse" aria-hidden="true"></span>
+        <span class="brand-icon" aria-hidden="true">⏱</span>
+        <h1>Turn ETA</h1>
+      </div>
+      <div class="tabs" role="tablist" aria-label="View">
+        <button id="tab-live" class="tab active" role="tab" aria-selected="true" type="button">Live</button>
+        <button id="tab-accuracy" class="tab" role="tab" aria-selected="false" type="button">Accuracy</button>
+      </div>
+    </header>
+
+    <div id="notice" class="notice" hidden></div>
+    <div id="conv-switcher" class="switcher" hidden></div>
+
+    <main id="panel-live" class="panel" role="tabpanel"></main>
+    <main id="panel-accuracy" class="panel" role="tabpanel" hidden></main>
+
+    <footer class="controls">
+      <button id="btn-learn" class="btn" type="button">Learn history</button>
+      <button id="btn-inline" class="btn" type="button">Inline ETA: On</button>
+      <button id="btn-reset" class="btn btn-danger" type="button">Reset</button>
+    </footer>
+  </div>
+  <script>/*__SCRIPT__*/</script>
+</body>
+</html>

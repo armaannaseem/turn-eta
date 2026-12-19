@@ -1,0 +1,49 @@
+{
+  "turn-eta": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./antigravity/dist/hook.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./antigravity/dist/hook.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./antigravity/dist/hook.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./antigravity/dist/hook.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./antigravity/dist/hook.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

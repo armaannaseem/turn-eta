@@ -1,0 +1,14 @@
+{
+  "name": "turn-eta-antigravity",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --input-type=module -e \"import { execFileSync } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { build } from 'esbuild'; const tmp = mkdtempSync(join(tmpdir(), 'turn-eta-test-')); try { const out = join(tmp, 'antigravity.spec.mjs'); await build({ entryPoints: ['src/antigravity.spec.ts'], outfile: out, platform: 'node', format: 'esm', target: 'node18', bundle: true, tsconfigRaw: '{}' }); execFileSync(process.execPath, ['--test', out], { stdio: 'inherit', env: { ...process.env, TURN_ETA_DIST: join(process.cwd(), 'dist') } }); } finally { rmSync(tmp, { recursive: true, force: true }); }\""
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "latest",
+    "esbuild": "latest"
+  }
+}

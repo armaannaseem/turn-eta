@@ -1,6 +1,6 @@
 {
   "name": "turn-eta",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Shows how long until Claude finishes: a live ETA above the message box, learned from your own sessions. Zero tokens.",
   "license": "MIT",
   "types": "./types/index.d.ts",

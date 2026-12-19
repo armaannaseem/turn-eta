@@ -92,18 +92,18 @@ const R2 = ['Read 2 files'], ED = ['Edited', 'src/settings/Page.tsx']
 // One simulated turn. Made-up numbers in the shape turn-eta produces.
 const FRAMES = [
   { t:'0s', done:0, eta:'1m–6m', basis:'still learning', run:'Thinking', rows:[] },
-  { t:'6s', done:0, eta:'1m–6m', basis:'step 1/5', run:'Reading a file', rows:[] },
-  { t:'16s', done:0, eta:'1m–5m', basis:'step 1/5', run:'Reading a file', rows:[['Read', 'src/settings/Page.tsx']] },
-  { t:'25s', done:1, eta:'1m 40s–4m', basis:'step 2/5', run:'Thinking', rows:[R2] },
-  { t:'41s', done:1, eta:'1m 30s–4m', basis:'step 2/5', run:'Editing a file', rows:[R2] },
-  { t:'55s', done:2, eta:'1m 10s–3m', basis:'step 3/5', run:'Thinking', rows:[R2, ED] },
+  { t:'6s', done:0, eta:'1m–6m', sl:'~20s', basis:'step 1/5', run:'Reading a file', rows:[] },
+  { t:'16s', done:0, eta:'1m–5m', sl:'~8s', basis:'step 1/5', run:'Reading a file', rows:[['Read', 'src/settings/Page.tsx']] },
+  { t:'25s', done:1, eta:'1m 40s–4m', sl:'~35s', basis:'step 2/5', run:'Thinking', rows:[R2] },
+  { t:'41s', done:1, eta:'1m 30s–4m', sl:'~20s', basis:'step 2/5', run:'Editing a file', rows:[R2] },
+  { t:'55s', done:2, eta:'1m 10s–3m', sl:'~30s', basis:'step 3/5', run:'Thinking', rows:[R2, ED] },
   { t:'1m 05s', done:2, paused:true, run:'Waiting for permission', rows:[R2, ED] },
   { t:'1m 05s', done:2, paused:true, run:'Waiting for permission', rows:[R2, ED] },
-  { t:'1m 12s', done:2, eta:'1m–3m', basis:'step 3/5', run:'Writing a file', rows:[R2, ED] },
-  { t:'1m 25s', done:3, eta:'50s–2m', basis:'step 4/5', tool:'npm test running, usually 48s', run:'Running a command', rt:'8s', rows:[R2, ['Edited 2 files']] },
-  { t:'1m 50s', done:3, eta:'30s–1m 30s', basis:'step 4/5', tool:'npm test running, usually 48s', run:'Running a command', rt:'33s', rows:[R2, ['Edited 2 files']] },
-  { t:'2m 15s', done:4, eta:'15s–50s', basis:'step 5/5', run:'Editing a file', rows:[R2, ['Edited 2 files'], ['Ran', 'npm test', '41 passed, 1 failed']] },
-  { t:'2m 30s', done:4, eta:'5s–35s', basis:'step 5/5', run:'Running a command', rt:'4s', rows:[R2, ['Edited 3 files'], ['Ran', 'npm test', '41 passed, 1 failed']] },
+  { t:'1m 12s', done:2, eta:'1m–3m', sl:'~15s', basis:'step 3/5', run:'Writing a file', rows:[R2, ED] },
+  { t:'1m 25s', done:3, eta:'50s–2m', sl:'~45s', basis:'step 4/5', tool:'npm test running, usually 48s', run:'Running a command', rt:'8s', rows:[R2, ['Edited 2 files']] },
+  { t:'1m 50s', done:3, eta:'30s–1m 30s', sl:'~20s', basis:'step 4/5', tool:'npm test running, usually 48s', run:'Running a command', rt:'33s', rows:[R2, ['Edited 2 files']] },
+  { t:'2m 15s', done:4, eta:'15s–50s', sl:'~25s', basis:'step 5/5', run:'Editing a file', rows:[R2, ['Edited 2 files'], ['Ran', 'npm test', '41 passed, 1 failed']] },
+  { t:'2m 30s', done:4, eta:'5s–35s', sl:'~10s', basis:'step 5/5', run:'Running a command', rt:'4s', rows:[R2, ['Edited 3 files'], ['Ran', 'npm test', '41 passed, 1 failed']] },
   { t:'2m 41s', done:5, final:true, rows:[R2, ['Edited 3 files'], ['Ran', 'npm test', '42 passed']] },
 ]
 const STATES = { live:FRAMES[9], paused:FRAMES[6], cold:{ t:'9s', done:0, eta:'1m–6m', basis:'still learning', rows:[] }, last:FRAMES[13] }
@@ -114,8 +114,8 @@ const bandText = s.final
   ? `<span>⏱ Last turn took 2m 41s of active time · first estimate 1m–6m ✓</span>`
   : s.paused
     ? `<b>⏱ ETA paused: waiting for you</b><span>· ${s.t} active</span>`
-    : `<b>⏱ ETA ${s.eta}</b><span>· ${[s.basis === 'still learning' ? null : s.basis, s.tool, s.t + ' active', s.basis === 'still learning' ? 'still learning' : null].filter(Boolean).join(' · ')}</span>`
-const status = s.final ? '' : s.paused ? 'ETA paused' : `ETA ${s.eta}${s.basis.startsWith('step') ? ` (${s.basis})` : ''} · ${s.t} active`
+    : `<b>⏱ All done in ${s.eta}</b><span>· ${[s.sl ? `${s.basis}: ${s.sl} left` : null, s.tool, s.t + ' active', s.basis === 'still learning' ? 'still learning' : null].filter(Boolean).join(' · ')}</span>`
+const status = s.final ? '' : s.paused ? 'ETA paused' : `All done in ${s.eta}${s.sl ? ` · ${s.basis}: ${s.sl}` : ''} · ${s.t} active`
 const working = !s.final
 const dock = `<div class="dock">
   <div class="band">${bandText}</div>

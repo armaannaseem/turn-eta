@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "eta": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/antigravity/dist/mcp.mjs"]
+    }
+  }
+}

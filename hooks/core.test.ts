@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import {
+  stepEstimate,
   applyPlan,
   classify,
   conditionalRemaining,
@@ -13,6 +14,7 @@ import {
   learnStep,
   makeSample,
   newLive,
+  toolKey,
   type LiveTurn,
   type Model,
   type Sample,
@@ -121,6 +123,22 @@ test('task list: advance finishes the current step with the time since the last 
   expect(live.plan.map(p => p.doneMs ?? null)).toEqual([30_000, 20_000, null])
 })
 
+test('the row: whole-turn range first, the current step alone beside it', async () => {
+  const m = emptyModel(3)
+  let live = newLive({ words: [], len: 40, proj: 1, model: 'm', effort: 'high', cont: false })
+  live = applyPlan(live, { items: ['a', 'b', 'c', 'd'].map((c, i) => ({ content: c, status: i === 0 ? 'in_progress' : 'pending' })) }, 1)
+  live = applyPlan({ ...live, t: 20_000 }, { advance: true }, 1)
+  live = { ...live, t: 25_000 }
+  const st = stepEstimate(m, live)!
+  expect([st.n, st.of, st.long]).toEqual([2, 4, false])
+  const e = estimate(m, live)!
+  // The step is one of three left, so it's well under the whole turn's estimate.
+  expect(e.step!.remaining).toBeLessThan(e.mid)
+  expect(e.step!.remaining).toBeGreaterThan(0)
+  // A step running far past its prediction says so instead of counting down.
+  expect(stepEstimate(m, { ...live, t: 3_600_000 })!.long).toBe(true)
+})
+
 test('fmtRange reads at a glance', async () => {
   expect(fmtRange(118_000, 245_000)).toBe('2m–4m')
   expect(fmtRange(40_000, 92_000)).toBe('40s–1m 30s')
@@ -144,4 +162,52 @@ test('simulation: beats the v1 method and calibrates its 80% range', async () =>
   expect(rep.overall.shown!).toBeLessThan(rep.overall.v1! * 0.8)
   expect(rep.coverage!).toBeGreaterThan(0.65)
   expect(rep.coverage!).toBeLessThan(0.95)
+})
+
+test('toolKey maps Antigravity tools alongside Claude Code tools', async () => {
+  expect(toolKey('Bash', { command: 'npm test' })).toBe('Bash:npm test')
+  expect(toolKey('Agent', { subagent_type: 'research' })).toBe('Agent:research')
+  expect(toolKey('run_command', { CommandLine: 'cd app && npm test -- --watch=false' })).toBe('run_command:npm test')
+  expect(toolKey('invoke_subagent', { TypeName: 'browser' })).toBe('invoke_subagent:browser')
+  expect(toolKey('invoke_subagent', { Subagents: [{ TypeName: 'research' }] })).toBe('invoke_subagent:research')
+  expect(toolKey('call_mcp_tool', { ServerName: 'github', ToolName: 'list_prs' })).toBe('mcp:github/list_prs')
+  expect(toolKey('read_file', { Path: '/tmp/a.ts' })).toBe('read_file')
+})
+
+test('applyPlan handles Antigravity update_steps arrays and JSON strings', async () => {
+  let live = newLive({ words: [], len: 10, proj: 1, model: 'm', effort: 'high', cont: false })
+  live = applyPlan(
+    live,
+    {
+      steps: JSON.stringify([
+        { title: 'Inspect files', status: 'in_progress' },
+        { title: 'Edit code', status: 'pending' },
+        { title: 'Run tests', status: 'pending' },
+        { title: 'Optional check', status: 'pending' },
+      ]),
+    },
+    1,
+  )
+  expect(live.plan.length).toBe(4)
+  expect(live.plan[0]?.status).toBe('in_progress')
+
+  live = applyPlan(
+    { ...live, t: 25_000 },
+    {
+      steps: [
+        { title: 'Inspect files', status: 'done' },
+        { title: 'Edit code', status: 'in_progress' },
+        { title: 'Run tests', status: 'failed' },
+        { title: 'Optional check', status: 'skipped' },
+      ],
+    },
+    1,
+  )
+  expect(live.plan.map(p => p.status)).toEqual(['completed', 'in_progress', 'completed', 'completed'])
+  // 3 newly completed steps split 25s equally; preserved on next update
+  const each = 25_000 / 3
+  expect(Math.abs((live.plan[0]?.doneMs ?? 0) - each) < 0.01).toBe(true)
+  expect(live.plan[1]?.doneMs).toBeUndefined()
+  expect(Math.abs((live.plan[2]?.doneMs ?? 0) - each) < 0.01).toBe(true)
+  expect(Math.abs((live.plan[3]?.doneMs ?? 0) - each) < 0.01).toBe(true)
 })

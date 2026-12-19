@@ -118,9 +118,11 @@ async function tick($: EngineInterface) {
     const name = r.key.replace(/^Bash:/, '')
     tool = typ ? `${name} running, usually ${fmt(typ.mid)}` : `${name} running`
   }
+  const st = e?.step
   const v: View = {
     kind: 'live',
     range: e ? fmtRange(e.lo, e.hi) : null,
+    step: st ? `step ${st.n}/${st.of}: ${st.long ? 'running long' : `~${fmt(st.remaining)} left`}` : null,
     basis: e ? e.basis : 'learning your turn times',
     elapsed: fmt(t.live.t),
     paused,
@@ -133,7 +135,7 @@ async function tick($: EngineInterface) {
     paused
       ? `ETA paused: waiting for you · ${v.elapsed} active`
       : v.range
-        ? `ETA ${v.range} (${v.basis}) · ${v.elapsed} active`
+        ? `All done in ${v.range}${v.step ? ` · ${v.step}` : ''} · ${v.elapsed} active`
         : `${v.elapsed} active · ETA after a few turns`,
   )
 }
@@ -437,9 +439,9 @@ export const register: Register = on => {
         </Box>
       )
     }
-    const head = v.range === null ? 'Working' : v.over ? 'Running past its estimate' : `ETA ${v.range}`
+    const head = v.range === null ? 'Working' : v.over ? 'Running past its estimate' : `All done in ${v.range}`
     const detail = [
-      v.range === null ? 'ETA appears after a few turns' : v.basis,
+      v.range === null ? 'ETA appears after a few turns' : v.step ?? v.basis,
       v.tool,
       `${v.elapsed} active`,
       v.range !== null && !v.confident ? 'still learning' : null,

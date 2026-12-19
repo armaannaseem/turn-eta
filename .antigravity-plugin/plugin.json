@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "turn-eta",
+  "displayName": "Turn ETA",
+  "version": "0.5.0",
+  "description": "Live ETA countdown for agent turns learned locally from your own history, with an interactive side panel and zero-token turn-start banners.",
+  "logo": "assets/logo.svg",
+  "skills": ["./antigravity/skills"],
+  "suggestedPrompts": [
+    "Open the live Turn ETA panel",
+    "Show my turn-eta accuracy stats",
+    "Learn my pace from past Antigravity transcripts"
+  ],
+  "author": {
+    "name": "armaannaseem"
+  },
+  "homepage": "https://github.com/armaannaseem/turn-eta",
+  "repository": "https://github.com/armaannaseem/turn-eta",
+  "license": "MIT",
+  "keywords": [
+    "eta",
+    "timer",
+    "progress",
+    "status",
+    "accuracy"
+  ]
+}

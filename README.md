@@ -1,20 +1,21 @@
-# turn-eta: how long until Claude is done?
+# turn-eta: how long until your agent is done?
 
-**A Claude Code plugin that shows a countdown while Claude works**, like this, right above
-the message box:
+**A Claude Code & Antigravity plugin that shows a live countdown while the agent works**, like this:
 
 ```
-⏱ ETA 50s–2m · step 4/5 · npm test running, usually 48s · 1m 25s active
+⏱ All done in 50s–2m · step 4/5: ~45s left · npm test running, usually 48s · 1m 25s active
 ```
 
-Ask Claude Code to do something, and turn-eta tells you roughly when it'll finish, so you know
-whether to wait, grab a coffee, or switch tasks. It works in the
-[Claude Code](https://claude.com/claude-code) desktop app and in the terminal.
+Ask Claude Code or Antigravity to do something, and turn-eta tells you roughly when it'll finish, so you know
+whether to wait, grab a coffee, or switch tasks. It works in:
+
+- **Claude Code** (desktop app and CLI): renders right above the message box.
+- **Antigravity** (App, CLI, and IDE): live ticking **Turn ETA** side panel (MCP App in the aux pane and sidebar) plus optional zero-token turn-start inline ETA banners.
 
 - **Learns your pace:** it times your own turns, task-list steps and commands, on your machine.
 - **Honest:** it shows a range that holds the real finish about 80% of the time, and `/eta` tells you how accurate it has been for you.
-- **Free:** it adds nothing to what's sent to Claude, so it costs zero tokens.
-- **Two-line install:** see [Setup](#setup).
+- **Free:** it adds nothing to what's sent to the model, so it costs zero tokens.
+- **Fast install:** see [Setup](#setup).
 
 ![turn-eta during a turn: the ETA row narrows as steps finish](docs/img/demo.gif)
 
@@ -34,21 +35,59 @@ whether to wait, grab a coffee, or switch tasks. It works in the
 
 ![The ETA row while Claude works](docs/img/screenshot-live.png)
 
-The row reads: **the range** Claude is likely to finish in (80% of the time the real finish
-lands inside it), **what the estimate is based on** (a task-list step, similar past turns,
-or the built-in guess), a **running command** and how long it usually takes, and the
-**active time** so far.
+The row reads, left to right:
+
+- **All done in 50s–2m:** the main number. Time left until Claude finishes the *whole* request,
+  every remaining step included. It updates every second, and 80% of the time the real finish
+  lands inside the range.
+- **step 4/5: ~45s left:** the step Claude is on right now, and roughly how long that step alone
+  has left. If a step runs well past its estimate, this says "running long" instead. It appears
+  only when Claude posts a task list.
+- **npm test running, usually 48s:** a command that's running and how long it usually takes.
+- **1m 25s active:** time worked so far, not counting time Claude spent waiting on you.
 
 ![The four states of the row](docs/img/states.png)
 
 | State | What it means |
 | --- | --- |
-| `ETA 50s–2m · step 4/5 · …` | Normal: an estimate, its basis, and what's running. |
+| `All done in 50s–2m · step 4/5: ~45s left · …` | Normal: time left for the whole request, then the current step. |
 | `ETA paused: waiting for you` | Claude is waiting on a permission prompt, a question, or a plan approval. That time doesn't count. |
-| `ETA 1m–6m · rough guess, still learning` | Few or no past turns to learn from yet: a wide range from the built-in guess. |
+| `All done in 1m–6m · still learning` | Few or no past turns to learn from yet: a wide range from the built-in guess. |
 | `Last turn took 2m 41s · first estimate 1m–6m ✓` | After each turn: the real time next to the first estimate, with ✓ or ✗ for whether the range held. |
 
 ## Setup
+
+### Antigravity (App, CLI, and IDE)
+
+**1. Install the plugin.** From a terminal:
+
+```bash
+agy plugin install https://github.com/armaannaseem/turn-eta
+```
+
+Or to install from a local checkout:
+
+```bash
+agy plugin install /path/to/turn-eta
+```
+
+**2. Open the live Turn ETA panel.** In the Antigravity App, open **Turn ETA** from the side panel **+** menu or **Plugins** in the left sidebar. It updates live every second while a turn runs (and stays zero-token). By default, turn-eta also injects a concise one-line ETA banner at the start of each turn (`metadata.user_markdown`, hidden from the model so it costs zero tokens). Toggle that anytime with `/eta inline off` or the **Inline ETA** button in the panel.
+
+**3. (Recommended) Learn from your past sessions.** Click **Learn history** in the Turn ETA panel, or run:
+
+```
+/eta learn
+```
+
+This scans your local Antigravity transcripts (`~/.gemini/antigravity*/brain/*/.system_generated/logs/transcript.jsonl`), replays them through the estimator, and reports your back-tested typical error and 80% range coverage.
+
+To uninstall:
+
+```bash
+agy plugin uninstall turn-eta
+```
+
+### Claude Code (desktop app and CLI)
 
 You need Claude Code (desktop app or CLI) with plugin support.
 
@@ -92,12 +131,13 @@ claude plugin uninstall turn-eta@turn-eta
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `/eta` | Accuracy report: typical error of the ETA shown, split by how far into the turn the prediction was made; how often the 80% range held; each estimator's error; and v1's method on the same turns for comparison. |
-| `/eta learn` | Learn from your past transcripts (newest 200 files, up to 400 MB), on your machine. |
-| `/eta hints on` / `off` | Optional: have Claude add a time guess to each task-list step. The only feature that costs tokens. [Details](#optional-step-hints-from-claude). |
-| `/eta reset` | Delete everything it has learned. |
+| Command | Platform | What it does |
+| --- | --- | --- |
+| `/eta` | Both | Accuracy report: typical error of the ETA shown, split by how far into the turn the prediction was made; how often the 80% range held; each estimator's error; and v1's method on the same turns for comparison. In Antigravity, also opens the live Turn ETA panel. |
+| `/eta learn` | Both | Learn from your past transcripts (newest 200 files, up to 400 MB), on your machine. |
+| `/eta inline on` / `off` | Antigravity | Turn the zero-token turn-start inline ETA banner in chat on or off (default: on). |
+| `/eta hints on` / `off` | Claude Code | Optional: have Claude add a time guess to each task-list step. The only feature that costs tokens. [Details](#optional-step-hints-from-claude). |
+| `/eta reset` | Both | Delete everything it has learned. |
 
 ## How it works
 
@@ -250,30 +290,53 @@ combiner per stretch of the turn. They scored 150–152% against the blend's 144
 
 ```
 hooks/
-  core.ts          the estimators, blending, calibration, scoring: pure functions
-  transcripts.ts   past-transcript parsing and replay (/eta learn, back-tests)
-  register.tsx     the Claude Code hooks: timing, pausing, the row, /eta
-  *.test.ts(x)     tests
-types/index.d.ts   the plugin's state contract
+  core.ts              shared estimators, blending, calibration, scoring: pure functions
+  transcripts.ts       Claude Code past-transcript parsing and shared replay()
+  register.tsx         Claude Code hooks: timing, pausing, the row, /eta
+  *.test.ts(x)         Claude Code tests
+antigravity/
+  src/hook.ts          Antigravity lifecycle hook handler (strict protojson)
+  src/mcp.ts           zero-dependency MCP stdio server + MCP App resource
+  src/store.ts         atomic model + active-turn snapshot store
+  src/transcripts.ts   Antigravity transcript.jsonl parser
+  src/ui/              live Turn ETA side panel UI (bundled to single-file app.html)
+  dist/                pre-built zero-dependency runtime bundles (checked in)
+  skills/eta/SKILL.md  Antigravity /eta skill
+.antigravity-plugin/   Antigravity plugin manifest
+.claude-plugin/        Claude Code plugin & marketplace manifests
+hooks.json             Antigravity lifecycle hooks config
+mcp_config.json        Antigravity MCP server config
+types/index.d.ts       Claude Code plugin state contract
 scripts/
-  backtest.sh      back-test on your own transcripts (Node 22+)
-docs/src/          sources for every image in this README
+  backtest.sh          back-test on Claude Code transcripts (Node 22+)
+  backtest-agy.sh      back-test on Antigravity transcripts (Node 22+)
+docs/src/              sources for every image in this README
 ```
 
-Check and test:
+Check and test Claude Code:
 
 ```bash
 claude plugin validate .
-```
-
-```bash
 claude plugin test .
 ```
 
-Back-test on your own history (reads `~/.claude/projects` locally, prints the `/eta` report):
+Build, check, and test Antigravity:
 
 ```bash
+npm --prefix antigravity install
+npm --prefix antigravity run build
+npm --prefix antigravity run test
+agy plugin validate .
+```
+
+Back-test on your own history:
+
+```bash
+# Claude Code (~/.claude/projects)
 scripts/backtest.sh 200
+
+# Antigravity (~/.gemini/{antigravity,antigravity-cli,antigravity-ide}/brain)
+scripts/backtest-agy.sh 200
 ```
 
 Regenerate the images (needs Google Chrome, ffmpeg, and Python with matplotlib):

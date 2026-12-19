@@ -70,6 +70,8 @@ export type Model = {
   widen: number
   cover: { n: number; hits: number }
   hintsOn: boolean
+  /** Antigravity-only: whether to inject a zero-token turn-start ETA banner (default true) */
+  inlineEta?: boolean
   /** latest start time (epoch ms) of a turn learned from past transcripts */
   importedUntil?: number
 }
@@ -176,6 +178,17 @@ export const commandKey = (cmd: string): string => {
 export const toolKey = (tool: string, input: Record<string, unknown>): string => {
   if (tool === 'Bash' && typeof input.command === 'string') return `Bash:${commandKey(input.command)}`
   if (tool === 'Agent' && typeof input.subagent_type === 'string') return `Agent:${input.subagent_type}`
+  if (tool === 'run_command' && typeof input.CommandLine === 'string') return `run_command:${commandKey(input.CommandLine)}`
+  if (tool === 'invoke_subagent') {
+    if (typeof input.TypeName === 'string') return `invoke_subagent:${input.TypeName}`
+    if (Array.isArray(input.Subagents)) {
+      const first = input.Subagents[0] as Record<string, unknown> | undefined
+      if (typeof first?.TypeName === 'string') return `invoke_subagent:${first.TypeName}`
+    }
+  }
+  if (tool === 'call_mcp_tool' && typeof input.ServerName === 'string' && typeof input.ToolName === 'string') {
+    return `mcp:${input.ServerName}/${input.ToolName}`
+  }
   return tool
 }
 
@@ -341,24 +354,33 @@ export const knnEstimate = (m: Model, live: LiveTurn): (Est & { support: number 
   return { mid: unln(mid), s, support }
 }
 
+/** Within-turn correction: mean log(actual/predicted) of finished steps, shrunk toward 0. */
+const planCorrection = (m: Model, live: LiveTurn) => {
+  const done = live.plan.filter(p => p.status === 'completed' && p.doneMs !== undefined)
+  let logC = 0
+  for (const d of done) logC += Math.log(Math.max(d.doneMs!, 500)) - Math.log(predictStep(m, d.w, d.hint))
+  return { c: Math.exp(logC / (done.length + 2)), done }
+}
+
+/** The current task-list step: its number, the list's length, and what's left of it. */
+export type StepEta = { n: number; of: number; remaining: number; long: boolean }
+
+export const stepEstimate = (m: Model, live: LiveTurn): StepEta | null => {
+  const i = live.plan.findIndex(p => p.status !== 'completed')
+  if (i < 0) return null
+  const { c } = planCorrection(m, live)
+  const pred = predictStep(m, live.plan[i]!.w, live.plan[i]!.hint) * c
+  const inStep = live.t - live.stepStart
+  return { n: i + 1, of: live.plan.length, remaining: Math.max(pred - inStep, pred * 0.15), long: inStep > pred }
+}
+
 /** Task-list progress: predicted length of each remaining step, corrected by how this turn is going. */
 export const planEstimate = (m: Model, live: LiveTurn): Est | null => {
   const left = live.plan.filter(p => p.status !== 'completed')
   if (live.plan.length === 0 || left.length === 0) return null
-  const done = live.plan.filter(p => p.status === 'completed' && p.doneMs !== undefined)
-  // Within-turn correction: mean log(actual/predicted) of finished steps, shrunk toward 0.
-  let logC = 0
-  for (const d of done) logC += Math.log(Math.max(d.doneMs!, 500)) - Math.log(predictStep(m, d.w, d.hint))
-  logC /= done.length + 2
-  const c = Math.exp(logC)
-  let rem = 0
-  left.forEach((p, i) => {
-    const pred = predictStep(m, p.w, p.hint) * c
-    if (i === 0) {
-      const inStep = live.t - live.stepStart
-      rem += Math.max(pred - inStep, pred * 0.15)
-    } else rem += pred
-  })
+  const { c, done } = planCorrection(m, live)
+  let rem = stepEstimate(m, live)!.remaining
+  left.slice(1).forEach(p => (rem += predictStep(m, p.w, p.hint) * c))
   // Sum of independent steps is relatively tighter; fewer finished steps: wider.
   const s = 0.35 + 0.6 / Math.sqrt(left.length) + 0.4 / (done.length + 1)
   return { mid: rem, s }
@@ -493,6 +515,8 @@ export type Estimate = {
   confident: boolean
   parts: { prior: number; knn: number | null; plan: number | null; pace: number | null; v1: number | null }
   tool?: { key: string; remaining: number | null }
+  /** the current task-list step alone; never more than the whole turn's middle estimate */
+  step?: StepEta
 }
 
 /** Combine the sources by inverse variance (in log space), then apply the online calibration. */
@@ -549,7 +573,14 @@ export const estimate = (m: Model, live: LiveTurn): Estimate | null => {
           ? 'similar past turns'
           : 'all past turns'
   const confident = m.turns.length >= 10 && s < 0.9
+  let step = stepEstimate(m, live) ?? undefined
+  if (step) {
+    // A running command belongs to the current step; the step can't outlast the whole turn.
+    const r = Math.min(Math.max(step.remaining, floor), Math.max(mid, floor))
+    step = { ...step, remaining: r }
+  }
   return {
+    step,
     mid,
     lo,
     hi,
@@ -691,8 +722,9 @@ export const fmtRange = (lo: number, hi: number) => {
 
 const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`)
 
-export const formatReport = (r: Report, m: Model): string => {
+export const formatReport = (r: Report, m: Model, opts?: { showHints?: boolean }): string => {
   if (r.samples === 0) return 'turn-eta: no finished turns measured yet. Stats appear after a few turns.'
+  const showHints = opts?.showHints ?? true
   const lines = [
     `turn-eta accuracy over ${r.turns} turns (${r.samples} predictions)`,
     ``,
@@ -703,8 +735,12 @@ export const formatReport = (r: Report, m: Model): string => {
     `80% range held the real finish: ${pct(r.coverage)} of the time (target 80%)`,
     ``,
     `By source: built-in guess ${pct(r.overall.prior)} · similar turns ${pct(r.overall.knn)} · task list ${pct(r.overall.plan)} · pace ${pct(r.overall.pace)}`,
-    `Claude's step hints: ${m.hintsOn ? 'on' : 'off'} · task-list error with hints ${pct(r.hinted.err)} (n=${r.hinted.n}), without ${pct(r.unhinted.err)} (n=${r.unhinted.n})`,
   ]
+  if (showHints) {
+    lines.push(
+      `Claude's step hints: ${m.hintsOn ? 'on' : 'off'} · task-list error with hints ${pct(r.hinted.err)} (n=${r.hinted.n}), without ${pct(r.unhinted.err)} (n=${r.unhinted.n})`,
+    )
+  }
   return lines.join('\n')
 }
 
@@ -737,9 +773,34 @@ export const newLive = (f: { kind?: Kind; words: number[]; len: number; proj: nu
 
 type PlanItemIn = { content?: unknown; status?: unknown; est_s?: unknown }
 
+const normalizeStepsArg = (raw: unknown): PlanItemIn[] | null => {
+  let parsed: unknown = raw
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw)
+    } catch {
+      return null
+    }
+  }
+  if (!Array.isArray(parsed)) return null
+  return parsed.map(item => {
+    const s = (item ?? {}) as Record<string, unknown>
+    const status =
+      s.status === 'done' || s.status === 'skipped' || s.status === 'failed'
+        ? 'completed'
+        : s.status === 'in_progress'
+          ? 'in_progress'
+          : 'pending'
+    return {
+      content: typeof s.title === 'string' ? s.title : '',
+      status,
+    }
+  })
+}
+
 /**
- * Apply a task-list update (the app's update_plan tool) to the live turn.
- * Accepts { items }, { advance }, { done, start }.
+ * Apply a task-list update (Claude Code's update_plan or Antigravity's update_steps)
+ * to the live turn. Accepts { items }, { steps }, { advance }, { done, start }.
  */
 export const applyPlan = (live: LiveTurn, args: Record<string, unknown>, salt: number): LiveTurn => {
   let plan = live.plan.map(p => ({ ...p }))
@@ -751,8 +812,9 @@ export const applyPlan = (live: LiveTurn, args: Record<string, unknown>, salt: n
     for (const i of fresh) plan[i] = { ...plan[i]!, status: 'completed', doneMs: each }
     stepStart = live.t
   }
-  if (Array.isArray(args.items)) {
-    const items = args.items as PlanItemIn[]
+  const rawItems = Array.isArray(args.items) ? (args.items as PlanItemIn[]) : normalizeStepsArg(args.steps)
+  if (rawItems) {
+    const items = rawItems
     const sameList = items.length === plan.length
     const newlyDone: number[] = []
     const next: PlanStep[] = items.map((it, i) => {

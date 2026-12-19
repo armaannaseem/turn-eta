@@ -2,3 +2,4 @@
 *.log
 .claude-plugin/types/
 __pycache__/
+antigravity/node_modules/
